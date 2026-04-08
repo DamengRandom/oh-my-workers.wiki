@@ -1,8 +1,8 @@
 # Future Plans
 
-## Vector Search for AI News
+## Vector Search for GitHub Trending
 
-The `ai_news` table currently stores articles as plain PostgreSQL rows (title, URL, summary). The plan is to add vector embeddings later for semantic search capabilities.
+The `github_trending` table stores repos with summaries and tags as plain PostgreSQL rows. The plan is to add vector embeddings later for semantic search capabilities.
 
 ### Approach Options
 
@@ -12,15 +12,25 @@ Neon natively supports the `pgvector` extension. Add an embedding column to the 
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
-ALTER TABLE ai_news ADD COLUMN embedding vector(1536);
+ALTER TABLE github_trending ADD COLUMN embedding vector(1536);
 ```
 
-Then backfill embeddings from existing summaries using an embedding model and query by similarity:
+Then backfill embeddings from existing summaries and query by similarity:
 
 ```sql
-SELECT title, summary, url
-FROM ai_news
+SELECT repo_name, summary, tags
+FROM github_trending
 ORDER BY embedding <=> $1  -- cosine distance
+LIMIT 10;
+```
+
+**Hybrid search** — combine vector similarity with tag filtering:
+
+```sql
+SELECT repo_name, summary
+FROM github_trending
+WHERE 'ai' = ANY(tags)
+ORDER BY embedding <=> $1
 LIMIT 10;
 ```
 
@@ -42,14 +52,15 @@ Export existing data and import into a free-tier vector database:
 
 ### Potential Use Cases
 
-- **"What happened with LangChain this month?"** — semantic search across historical news
-- **Trend detection** — cluster similar articles to spot emerging topics
-- **Personal knowledge base** — search your curated news history naturally
-- **Newsletter generation** — weekly/monthly digest from stored articles
+- **"What trending repos were related to AI this month?"** — hybrid search using tags + embeddings
+- **Trend detection** — cluster similar repos to spot emerging patterns
+- **Personal knowledge base** — search your curated trending history naturally
+- **Weekly digest** — aggregate the week's trending repos into a summary report
 
 ## Other Ideas
 
-- **Weekly summary email** — aggregate the week's news into a single report
+- **Weekly summary email** — aggregate the week's repos into a single report
 - **Slack integration** — send digest to a Slack channel instead of/alongside Telegram
-- **RSS feed support** — add specific AI blogs as additional sources
-- **Read tracking** — mark articles as read/bookmarked via Telegram inline buttons
+- **More languages** — add Python, Rust, Go trending pages for broader coverage
+- **Read tracking** — mark repos as bookmarked/starred via Telegram inline buttons
+- **Star history** — track how repos' star counts change over time
