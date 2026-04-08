@@ -34,16 +34,9 @@ TARGET_GITHUB_USERNAME=         # your GitHub username
 DATABASE_URL=postgresql://...   # Neon connection string
 COMPANY_DB_URL=postgresql://... # Company DB for cleanup
 
-# News (Tavily)
-TAVILY_API_KEY=                 # from app.tavily.com (free: 1000 searches/month)
-
 # Telegram
 TELEGRAM_BOT_TOKEN=             # @BotFather on Telegram → /newbot
 TELEGRAM_CHAT_ID=               # message @userinfobot to get your chat ID
-
-# Email (optional, for KPI reports)
-GMAIL_USER=your@gmail.com
-GMAIL_APP_PASSWORD=             # Google Account → Security → 2FA → App Passwords
 ```
 
 ### Getting API Keys
@@ -51,11 +44,9 @@ GMAIL_APP_PASSWORD=             # Google Account → Security → 2FA → App Pa
 | Key | Where to get it |
 |-----|----------------|
 | `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com) |
-| `TAVILY_API_KEY` | [app.tavily.com](https://app.tavily.com) — sign up, free tier gives 1000 searches/month |
 | `GITHUB_TOKEN` | [github.com/settings/tokens](https://github.com/settings/tokens) — select `read:user` and `repo` scopes |
 | `TELEGRAM_BOT_TOKEN` | Message [@BotFather](https://t.me/BotFather) on Telegram → `/newbot` |
 | `TELEGRAM_CHAT_ID` | Message [@userinfobot](https://t.me/userinfobot) on Telegram — then start your bot first |
-| `GMAIL_APP_PASSWORD` | Google Account → Security → 2-Step Verification → App Passwords (16-char code) |
 
 ### Neon Database Tips
 
@@ -68,12 +59,12 @@ GMAIL_APP_PASSWORD=             # Google Account → Security → 2FA → App Pa
 pnpm run setup
 ```
 
-This creates all tables (`kpi`, `diary`, `cleanup_log`, `ai_news`) if they don't exist.
+This creates all tables (`kpi`, `diary`, `cleanup_log`, `github_trending`) if they don't exist.
 
 ## 4. Test
 
 ```bash
-pnpm news     # test AI news pipeline → check Telegram
+pnpm news     # test GitHub trending pipeline → check Telegram
 pnpm start    # test KPI pipeline (interactive)
 ```
 
