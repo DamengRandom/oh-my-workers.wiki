@@ -8,7 +8,7 @@ Oh My Workers uses GitHub Actions for automated daily runs. This is more reliabl
 
 | Workflow | File | Schedule | Description |
 |----------|------|----------|-------------|
-| Daily AI News | `morning-quiz.yml` | 10pm UTC (8am AEST) | Search + curate + send AI news via Telegram |
+| Daily GitHub Trending | `morning-news.yml` | 10pm UTC (8am AEST) | Scrape trending repos, curate, send via Telegram |
 | Daily Cleanup | `cleanup.yml` | 7am UTC (5pm AEST) | Delete stale company DB records |
 | Daily KPI Report | `daily-kpi.yml` | Manual trigger | GitHub activity + manual input + diary report |
 | Mock Data Seeding | `seed-mock-users.yml` | 6:30am UTC (4:30pm AEST) | Seed test data into company DB |
@@ -21,15 +21,12 @@ Go to **Settings → Secrets and variables → Actions** and add:
 |--------|------------|
 | `ANTHROPIC_API_KEY` | All workflows |
 | `NEON_WORK_COORDINATOR_DB_URL` | All workflows |
-| `TAVILY_API_KEY` | AI News |
-| `TELEGRAM_BOT_TOKEN` | AI News |
-| `TELEGRAM_CHAT_ID` | AI News |
+| `TELEGRAM_BOT_TOKEN` | GitHub Trending |
+| `TELEGRAM_CHAT_ID` | GitHub Trending |
 | `NEON_MOCK_COMPANY_DB_URL` | Cleanup, Seeding |
 | `COMPANY_CLEANUP_TABLE` | Cleanup |
 | `COMPANY_CLEANUP_THRESHOLD_DAYS` | Cleanup |
 | `TARGET_GITHUB_USERNAME` | KPI Report |
-| `GMAIL_USER` | KPI Report |
-| `GMAIL_APP_PASSWORD` | KPI Report |
 
 ## Manual Triggers
 
