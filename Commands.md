@@ -4,7 +4,7 @@
 
 | Command | What it does |
 |---------|-------------|
-| `pnpm news` | Run the AI news pipeline (search → curate → Telegram → save) |
+| `pnpm news` | Run the GitHub trending pipeline (scrape → dedup → curate → Telegram → save) |
 | `pnpm start` | Run KPI pipeline (GitHub fetch → manual input → diary report) |
 | `pnpm cleanup` | Run stale data deletion only (used by crontab/Actions) |
 | `pnpm dev` | Start long-running daemon (fires jobs via node-cron) |
@@ -33,5 +33,5 @@ The entry point (`src/index.ts`) supports these flags:
 | `--setup` | `pnpm run setup` | Initialize database tables |
 | `--cleanup` | `pnpm cleanup` | Run cleanup agent only |
 | `--run` | `pnpm start` | Run interactive KPI jobs |
-| `--news` | `pnpm news` | Run AI news pipeline |
+| `--news` | `pnpm news` | Run GitHub trending pipeline |
 | _(none)_ | `pnpm dev` | Start the cron scheduler daemon |
