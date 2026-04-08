@@ -8,7 +8,7 @@ Two database connections:
 
 | Connection | Purpose |
 |-----------|---------|
-| `DATABASE_URL` | Main app data (kpi, diary, cleanup_log, ai_news) |
+| `DATABASE_URL` | Main app data (kpi, diary, cleanup_log, github_trending) |
 | `COMPANY_DB_URL` | External company database for cleanup operations |
 
 ## Tables
@@ -59,21 +59,28 @@ CREATE TABLE IF NOT EXISTS cleanup_log (
 );
 ```
 
-### `ai_news`
+### `github_trending`
 
-Curated daily AI news articles from the TS/JS/Node.js ecosystem.
+Curated daily GitHub trending repos with tags for future vector search.
 
 ```sql
-CREATE TABLE IF NOT EXISTS ai_news (
-  id         SERIAL PRIMARY KEY,
-  title      TEXT    NOT NULL,
-  url        TEXT    NOT NULL,
-  summary    TEXT    NOT NULL,
-  sent       BOOLEAN NOT NULL DEFAULT false,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE IF NOT EXISTS github_trending (
+  id          SERIAL PRIMARY KEY,
+  repo_name   TEXT    NOT NULL,
+  url         TEXT    NOT NULL,
+  description TEXT    NOT NULL DEFAULT '',
+  language    TEXT    NOT NULL DEFAULT '',
+  stars       INTEGER NOT NULL DEFAULT 0,
+  today_stars INTEGER NOT NULL DEFAULT 0,
+  summary     TEXT    NOT NULL DEFAULT '',
+  tags        TEXT[]  NOT NULL DEFAULT '{}',
+  sent        BOOLEAN NOT NULL DEFAULT false,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
+
+The `repo_name` column (e.g. `vercel/ai`) is used for deduplication — repos sent in the last 7 days are filtered out before curation.
 
 ## Initialization
 
@@ -86,8 +93,8 @@ pnpm run setup
 ## Useful Queries
 
 ```sql
--- Recent AI news
-SELECT * FROM ai_news ORDER BY created_at DESC LIMIT 10;
+-- Recent trending repos
+SELECT repo_name, stars, today_stars, tags FROM github_trending ORDER BY created_at DESC LIMIT 10;
 
 -- Today's KPI
 SELECT * FROM kpi WHERE created_at::date = CURRENT_DATE;
@@ -97,6 +104,9 @@ SELECT * FROM cleanup_log ORDER BY created_at DESC LIMIT 5;
 
 -- All diary entries this week
 SELECT * FROM diary WHERE created_at >= NOW() - INTERVAL '7 days';
+
+-- Find repos by tag
+SELECT repo_name, summary FROM github_trending WHERE 'ai' = ANY(tags);
 ```
 
 ## Future: Vector Support
@@ -105,14 +115,16 @@ Neon supports the `pgvector` extension. When ready to add semantic search:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
-ALTER TABLE ai_news ADD COLUMN embedding vector(1536);
+ALTER TABLE github_trending ADD COLUMN embedding vector(1536);
 ```
 
 Then query by similarity:
 
 ```sql
-SELECT title, summary
-FROM ai_news
+SELECT repo_name, summary, tags
+FROM github_trending
 ORDER BY embedding <=> $1
 LIMIT 10;
 ```
+
+Tags enable hybrid search — combine vector similarity with tag-based filtering.
