@@ -12,9 +12,8 @@ Oh My Workers uses a multi-agent architecture powered by LangChain and Claude. E
 | AI Framework | LangChain + LangGraph |
 | LLM | Claude Sonnet (via `@langchain/anthropic`) |
 | Database | PostgreSQL (Neon) via `pg` |
-| News Search | Tavily API (`@tavily/core`) |
+| Trending Data | GitHub Trending (HTML scraping) |
 | Messaging | Telegram Bot API |
-| Email | Gmail SMTP via `nodemailer` |
 | Scheduling | `node-cron` / GitHub Actions |
 | Validation | Zod |
 
@@ -29,16 +28,15 @@ src/
 │   ├── github.agent.ts         # GitHub activity fetching
 │   ├── manual-kpi.agent.ts     # Interactive KPI input
 │   ├── diary.agent.ts          # KPI report generation
-│   ├── news-search.agent.ts    # Tavily AI news search
-│   ├── news-curator.agent.ts   # LLM-powered news curation
-│   └── news-telegram.agent.ts  # Telegram news delivery
+│   ├── news-curator.agent.ts   # LLM-powered trending repo curation
+│   └── news-telegram.agent.ts  # Telegram trending delivery
 ├── tools/                      # DynamicStructuredTool implementations
-│   ├── news-search.tool.ts     # Tavily search integration
-│   ├── news-curator.tool.ts    # Article curation logic
+│   ├── trending-scrape.tool.ts # GitHub trending HTML scraper
+│   ├── news-curator.tool.ts    # Repo curation + tagging
 │   ├── news-telegram.tool.ts   # Telegram message formatting
 │   └── ...                     # GitHub, cleanup, diary tools
 ├── storage/
-│   ├── own-db.ts               # Main DB: kpi, diary, cleanup_log, ai_news
+│   ├── own-db.ts               # Main DB: kpi, diary, cleanup_log, github_trending
 │   └── company-db.ts           # Company DB: stale record cleanup
 ├── schemas/index.ts            # Zod type definitions
 ├── jobs/scheduler.ts           # node-cron configuration
@@ -50,7 +48,7 @@ src/
 ├── cleanup.yml                 # Daily 5pm cleanup
 ├── daily-kpi.yml               # Manual KPI trigger (workflow_dispatch)
 ├── seed-mock-users.yml         # Daily 4:30pm mock data seeding
-└── morning-quiz.yml            # Daily 8am AI news digest
+└── morning-news.yml            # Daily 8am GitHub trending digest
 ```
 
 ## Agent Pattern
@@ -62,13 +60,13 @@ Each agent follows the same pattern:
 3. **Prompt** — focused system prompt that tells the LLM exactly what to do
 
 ```typescript
-// Example: news search agent
+// Example: trending curator agent
 const llm = new ChatAnthropic({ model: DEFAULT_LLM, temperature: 0 })
 
-export const newsSearchAgent = createAgent({
+export const trendingCuratorAgent = createAgent({
   model: llm,
-  tools: [newsSearchTool],
-  systemPrompt: NEWS_SEARCH_PROMPT,
+  tools: [trendingCuratorTool],
+  systemPrompt: TRENDING_CURATOR_PROMPT,
   middleware: [toolCallLimitMiddleware({ runLimit: 1, exitBehavior: 'end' })],
 })
 ```
